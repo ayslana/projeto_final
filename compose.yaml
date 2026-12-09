@@ -1,0 +1,10 @@
+services:
+  activemq:
+    image: apache/activemq-classic:6.1.6
+    ports:
+      - "61613:61613"
+    volumes:
+      - broker-data:/opt/apache-activemq/data
+    restart: unless-stopped
+volumes:
+  broker-data:
