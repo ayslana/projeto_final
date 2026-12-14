@@ -52,10 +52,13 @@ function publish(alert) {
     }
   });
 }
-// Entrega as telas do chat e do espião e recebe alterações na lista de palavras.
+// Entrega o início, o chat e o espião e recebe alterações na lista de palavras.
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/') {
+      return page(res, 'home');
+    }
+    if (req.method === 'GET' && req.url === '/chat') {
       return page(res, 'chat');
     }
     if (req.method === 'GET' && req.url === '/spy') {

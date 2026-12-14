@@ -43,6 +43,54 @@
     .intro {
       margin-bottom: 30px;
     }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+    }
+    .back-link:hover {
+      color: var(--accent);
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .access-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 245px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      color: inherit;
+      text-decoration: none;
+    }
+    .access-card:hover {
+      border-color: var(--accent);
+      background: #202020;
+    }
+    .access-card .number {
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .access-card h2 {
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+    .access-card p {
+      margin: 0 0 28px;
+      color: var(--muted);
+    }
+    .access-card .action {
+      margin-top: auto;
+      font-size: 13px;
+      font-weight: 650;
+    }
     .layout {
       display: grid;
       grid-template-columns: 270px 1fr;
@@ -71,7 +119,8 @@
       color: var(--muted);
     }
     input:focus-visible,
-    button:focus-visible {
+    button:focus-visible,
+    a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
     }
@@ -154,8 +203,12 @@
       display: none !important;
     }
     @media (max-width: 700px) {
-      .layout {
+      .layout,
+      .home-grid {
         grid-template-columns: 1fr;
+      }
+      .access-card {
+        min-height: 210px;
       }
       h1 {
         font-size: 30px;
@@ -169,12 +222,33 @@
     }
   </style>
   <main>
+    <a class="back-link" id="back-link" href="/" hidden>← Voltar ao início</a>
     <div class="intro">
       <small>PROJETO FINAL</small>
       <h1 id="title"></h1>
       <p class="muted" id="subtitle" hidden></p>
     </div>
-    <div class="layout">
+    <section class="home-grid" id="home-panel" aria-label="Acessos do projeto" hidden>
+      <a class="access-card" href="/chat">
+        <span class="number" aria-hidden="true">01</span>
+        <h2>Chat</h2>
+        <p>Entre na conversa.</p>
+        <span class="action">Abrir chat <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="access-card" href="/spy">
+        <span class="number" aria-hidden="true">02</span>
+        <h2>Espião</h2>
+        <p>Configure palavras e acompanhe o monitoramento.</p>
+        <span class="action">Abrir espião <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="access-card" id="mediator-link">
+        <span class="number" aria-hidden="true">03</span>
+        <h2>Mediador</h2>
+        <p>Visualize os alertas recebidos.</p>
+        <span class="action">Abrir mediador <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+    <div class="layout" id="workspace" hidden>
       <aside class="panel">
         <h2>Sua sessão</h2>
         <p id="connection" class="tag">Aguardando conexão</p>
@@ -229,11 +303,24 @@
     let socket;
     const allAlerts = new Map();
     const titles = {
+      home: 'Observatório',
       chat: 'Converse em tempo real.',
       spy: 'Espião · Central de monitoramento',
       mediator: 'Mediador · Alertas do tópico',
     };
     $('title').textContent = titles[role];
+    // Liga as telas usando o endereço acessado e as portas configuradas nos servidores.
+    const homeUrl = new URL('/', location.href);
+    if (role === 'mediator') {
+      homeUrl.port = '__CHAT_PORT__';
+    }
+    const mediatorUrl = new URL('/', location.href);
+    mediatorUrl.port = '__MEDIATOR_PORT__';
+    $('back-link').href = homeUrl.href;
+    $('mediator-link').href = mediatorUrl.href;
+    $('back-link').hidden = role === 'home';
+    $('home-panel').hidden = role !== 'home';
+    $('workspace').hidden = role === 'home';
     if (role === 'mediator') {
       $('subtitle').textContent = 'Notificações recebidas do ActiveMQ por inscrição no tópico.';
       $('subtitle').hidden = false;

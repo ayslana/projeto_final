@@ -5,13 +5,19 @@ Chat monitorado em JavaScript. Requisitos: Node.js 18.17+ e Docker Compose para 
 ## Executar localmente
 
 ```bash
+cp .env.example .env
 docker compose up -d
 npm start
 ```
 
-- Usuário: http://localhost:3000 (abra duas abas com nomes diferentes).
-- Espião: http://localhost:3000/spy (configure as palavras suspeitas).
+Se o `.env` já existir, mantenha a configuração local. Com as portas do modelo:
+
+- Início: http://localhost:3001 (acessos para chat, espião e mediador).
+- Usuário: http://localhost:3001/chat (abra duas abas com nomes diferentes).
+- Espião: http://localhost:3001/spy (configure as palavras suspeitas).
 - Mediador: http://localhost:5000.
+
+Cada tela tem um link para voltar ao início. Sem `.env`, o chat usa a porta padrão 3000.
 
 Envie uma mensagem normal e depois uma mensagem contendo uma palavra configurada. A conversa deve aparecer nos usuários e o alerta no mediador. Aguarde o broker iniciar antes de testar. `Ctrl+C` encerra os três processos Node.js; `docker compose down` encerra o broker.
 
@@ -19,7 +25,7 @@ Envie uma mensagem normal e depois uma mensagem contendo uma palavra configurada
 
 Execute `docker compose up -d` na máquina remota. Libere a porta TCP 61613 apenas para os endereços das máquinas da demonstração. Na máquina dos processos Node.js, copie `.env.example` para `.env` e altere `BROKER_HOST` para o IP da máquina remota. Ajuste as credenciais conforme a configuração do broker. Não deixe o broker exposto publicamente.
 
-Para distribuir também os processos, execute `npm run gateway`, `npm run mediator` e `npm run chat` nas máquinas desejadas, configurando `RPC_URL` com o endereço do gateway e `HOST=0.0.0.0` para receber conexões externas. Os links de navegação da interface usam as portas padrão; se alterar portas ou máquinas, abra cada endereço diretamente.
+Para distribuir também os processos, execute `npm run gateway`, `npm run mediator` e `npm run chat` nas máquinas desejadas, configurando `RPC_URL` com o endereço do gateway e `HOST=0.0.0.0` para receber conexões externas. Os links da interface usam o mesmo hostname acessado e as portas `CHAT_PORT` e `MEDIATOR_PORT`; se os serviços estiverem em máquinas diferentes, abra cada endereço diretamente.
 
 ## Organização e lint
 
