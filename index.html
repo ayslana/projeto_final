@@ -226,7 +226,6 @@
   <main>
     <a class="back-link" id="back-link" href="/" hidden>← Voltar ao início</a>
     <div class="intro">
-      <small id="project-label">PROJETO FINAL</small>
       <h1 id="title"></h1>
       <p class="muted" id="subtitle" hidden></p>
     </div>
@@ -317,7 +316,6 @@
       mediator: 'Mediador · Alertas do tópico',
     };
     $('title').textContent = titles[role];
-    $('project-label').hidden = role === 'home';
     // Liga as telas usando o endereço acessado e as portas configuradas nos servidores.
     const homeUrl = new URL('/', location.href);
     if (role === 'mediator') {
