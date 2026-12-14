@@ -1,3 +1,4 @@
+# Formata apenas os arquivos do projeto, preservando dependências e configurações locais.
 node_modules/
 .github/
 package-lock.json

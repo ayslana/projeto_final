@@ -222,7 +222,9 @@
     </div>
   </main>
   <script>
+    // Controla a tela de cada papel e recebe conversas por WebSocket ou alertas do mediador por SSE.
     const role = '__ROLE__';
+    // Localiza os elementos da página que serão atualizados pelos eventos.
     const $ = (id) => document.getElementById(id);
     let socket;
     const allAlerts = new Map();
@@ -236,11 +238,13 @@
       $('subtitle').textContent = 'Notificações recebidas do ActiveMQ por inscrição no tópico.';
       $('subtitle').hidden = false;
     }
+    // Cria os elementos das mensagens com texto literal, sem interpretar o conteúdo como HTML.
     function node(tag, text) {
       const e = document.createElement(tag);
       e.textContent = text;
       return e;
     }
+    // Adiciona uma mensagem à conversa e mantém as 200 mais recentes na tela.
     function message(m) {
       const box = node('div', '');
       box.className = 'message';
@@ -255,6 +259,7 @@
       }
       $('messages').scrollTop = $('messages').scrollHeight;
     }
+    // Atualiza os alertas por ID e exibe os mais recentes primeiro.
     function alerts(items) {
       for (const a of items) {
         allAlerts.set(a.id, a);
@@ -282,6 +287,7 @@
         $('alerts').append(node('p', 'Nenhum alerta recebido.'));
       }
     }
+    // Abre a conexão com o chat e registra como a tela reage aos eventos recebidos.
     function connect(name) {
       socket = new WebSocket(
         (location.protocol === 'https:' ? 'wss:' : 'ws:') +
@@ -290,19 +296,23 @@
           '/socket?name=' +
           encodeURIComponent(name),
       );
+      // Libera o envio quando a conexão estiver pronta.
       socket.onopen = () => {
         $('connection').textContent = 'Conectado por WebSocket';
         $('text').disabled = $('send-button').disabled = false;
         $('login').hidden = true;
       };
+      // Bloqueia o envio ao desconectar e permite ao usuário entrar novamente.
       socket.onclose = () => {
         $('connection').textContent = 'Desconectado · entre novamente';
         $('login').hidden = role === 'spy';
         $('text').disabled = $('send-button').disabled = true;
       };
+      // Mostra a falha de conexão na sessão.
       socket.onerror = () => {
         $('error').textContent = 'Não foi possível conectar ao chat.';
       };
+      // Direciona cada evento para o histórico, a conversa, os alertas ou a configuração.
       socket.onmessage = (e) => {
         const data = JSON.parse(e.data);
         if (data.type === 'initial') {
@@ -327,10 +337,12 @@
         }
       };
     }
+    // Inicia a sessão com o nome informado, sem recarregar a página.
     $('login').onsubmit = (e) => {
       e.preventDefault();
       connect($('name').value.trim());
     };
+    // Envia o texto pelo WebSocket e limpa o campo da mensagem.
     $('send').onsubmit = (e) => {
       e.preventDefault();
       if (socket?.readyState === 1) {
@@ -338,6 +350,7 @@
         $('text').value = '';
       }
     };
+    // Envia ao servidor a nova lista de palavras usada pelo espião.
     $('config').onsubmit = async (e) => {
       e.preventDefault();
       try {
@@ -368,12 +381,14 @@
       $('alert-panel').hidden = false;
       $('alert-panel').style.marginTop = '0';
       const events = new EventSource('/events');
+      // Recebe do mediador o histórico de alertas e o estado da conexão com o broker.
       events.onmessage = (e) => {
         const data = JSON.parse(e.data);
         $('connection').textContent = 'Broker: ' + data.status;
         allAlerts.clear();
         alerts(data.alerts);
       };
+      // Informa que a tela está aguardando a reconexão automática do EventSource.
       events.onerror = () => {
         $('connection').textContent = 'Reconectando ao mediador';
       };

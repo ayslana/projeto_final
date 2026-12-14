@@ -25,6 +25,8 @@ Para distribuir também os processos, execute `npm run gateway`, `npm run mediat
 
 Instale as ferramentas de desenvolvimento com `npm ci`. O projeto mantém ESLint 8 para compatibilidade com o Node.js 18.17 informado em `package.json`.
 
+O `package.json` define os comandos, as dependências e a versão mínima do Node.js. O `.prettierrc.json` define o estilo de formatação. Esses arquivos usam JSON, que não aceita comentários; o `package-lock.json` registra as versões instaladas e é gerado pelo npm.
+
 ```bash
 npm run lint
 npm run lint:fix

@@ -1,3 +1,4 @@
+# Mantém configurações locais, dependências e arquivos temporários fora do Git.
 .env
 node_modules/
 *.log

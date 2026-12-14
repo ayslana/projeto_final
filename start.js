@@ -1,8 +1,10 @@
+// Inicia chat, gateway e mediador em processos separados quando executamos npm start.
 import { fork } from 'node:child_process';
 const children = ['gateway.js', 'mediator.js', 'chat.js'].map((file) =>
   fork(new URL(file, import.meta.url), [], { stdio: 'inherit' }),
 );
 let stopping = false;
+// Encerra os três serviços juntos ao sair ou quando algum deles falha.
 function stop(code = 0) {
   if (stopping) {
     return;

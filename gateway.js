@@ -1,14 +1,17 @@
+// Faz a ponte entre a chamada JSON-RPC do chat e a publicação de alertas no ActiveMQ.
 import http from 'node:http';
 import { Stomp } from './stomp.js';
 import { host, topic } from './config.js';
 import { body, json } from './http.js';
 let broker;
+// Reaproveita a conexão com o broker ou abre outra quando necessário.
 async function connection() {
   if (!broker || broker.closed) {
     broker = await Stomp.connect();
   }
   return broker;
 }
+// Valida publishAlert, publica no tópico e responde ao chat após a confirmação do broker.
 const server = http.createServer(async (req, res) => {
   let id = null;
   try {

@@ -1,8 +1,10 @@
+// Verifica as regras de palavras e a leitura dos protocolos sem depender de um broker ativo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { detect, keywords } from './config.js';
 import { Decoder, frame } from './socket.js';
 import { Parser, encode } from './stomp.js';
+// Monta um frame com máscara para simular uma mensagem enviada pelo navegador nos testes.
 function masked(text, op = 1, fin = true) {
   const b = Buffer.from(text);
   const mask = Buffer.from([1, 2, 3, 4]);

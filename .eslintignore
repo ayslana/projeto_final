@@ -1,2 +1,3 @@
+# Deixa dependências e arquivos gerados pelas ferramentas fora da análise de código.
 node_modules/
 .github/

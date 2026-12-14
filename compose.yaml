@@ -1,10 +1,14 @@
+# Sobe o ActiveMQ, que recebe as publicações do gateway e entrega os alertas ao mediador.
 services:
   activemq:
     image: apache/activemq-classic:6.1.6
     ports:
+      # Expõe a porta STOMP 61613 do contêiner na porta local 61614 da máquina.
       - '127.0.0.1:61614:61613'
     volumes:
+      # Mantém os dados do broker mesmo quando o contêiner é recriado.
       - broker-data:/opt/apache-activemq/data
+    # Reinicia o broker automaticamente, exceto quando ele é parado manualmente.
     restart: unless-stopped
 volumes:
   broker-data:

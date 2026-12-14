@@ -1,3 +1,4 @@
+// Recebe alertas do tópico no ActiveMQ e repassa o histórico para a tela do mediador.
 import http from 'node:http';
 import { Stomp } from './stomp.js';
 import { host, topic } from './config.js';
@@ -6,6 +7,7 @@ const alerts = [];
 const seen = new Set();
 const listeners = new Set();
 let status = 'conectando';
+// Envia alertas e estado da conexão às telas por SSE, um fluxo HTTP do servidor ao navegador.
 function update() {
   const data = 'data: ' + JSON.stringify({ alerts, status }) + '\n\n';
   for (const res of listeners) {
@@ -14,11 +16,13 @@ function update() {
     }
   }
 }
+// Conecta ao broker, cria ou retoma a inscrição durável no tópico e tenta novamente se falhar.
 async function connect() {
   try {
     const broker = await Stomp.connect({
       'client-id': process.env.MEDIATOR_ID || 'projeto-final-mediador',
     });
+    // Avisa a desconexão e agenda uma nova tentativa de conexão.
     broker.on('failure', () => {
       status = 'desconectado';
       update();
@@ -26,6 +30,7 @@ async function connect() {
     });
     await broker.subscribe(
       topic,
+      // Guarda cada alerta sem repetir IDs ainda retidos, atualiza as telas e confirma ao broker.
       async (frame) => {
         const alert = JSON.parse(frame.body);
         if (!seen.has(alert.id)) {
@@ -50,6 +55,7 @@ async function connect() {
     setTimeout(connect, 3000);
   }
 }
+// Entrega a página do mediador e mantém /events aberto para as atualizações da tela.
 const server = http.createServer(async (req, res) => {
   try {
     if (req.url === '/' && req.method === 'GET') {

@@ -1,3 +1,4 @@
+// Recebe as conversas, monitora palavras como espião e envia alertas ao gateway por RPC.
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { host, detect, keywords } from './config.js';
@@ -9,11 +10,13 @@ const alerts = [];
 let words = keywords('bomba, ataque, fraude');
 let pending = 0;
 let chain = Promise.resolve();
+// Distribui o mesmo evento a todos os participantes conectados ao chat.
 const broadcast = (data) => {
   for (const peer of peers) {
     peer.send(data);
   }
 };
+// Enfileira a chamada publishAlert no gateway e informa ao espião o resultado do envio.
 function publish(alert) {
   if (pending >= 1000) {
     alert.status = 'falhou';
@@ -49,6 +52,7 @@ function publish(alert) {
     }
   });
 }
+// Entrega as telas do chat e do espião e recebe alterações na lista de palavras.
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && req.url === '/') {
@@ -67,6 +71,7 @@ const server = http.createServer(async (req, res) => {
     json(res, 400, { error: e.message });
   }
 });
+// Aceita a conexão WebSocket do participante para manter a conversa aberta nos dois sentidos.
 server.on('upgrade', (req, socket, head) => {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname !== '/socket') {
@@ -82,6 +87,7 @@ server.on('upgrade', (req, socket, head) => {
     req,
     socket,
     head,
+    // Valida cada mensagem, distribui a conversa e gera um alerta se encontrar palavras suspeitas.
     async (text) => {
       const input = JSON.parse(text);
       if (
@@ -114,6 +120,7 @@ server.on('upgrade', (req, socket, head) => {
         publish(alert);
       }
     },
+    // Retira o participante da lista quando sua conexão termina.
     (p) => peers.delete(p),
   );
   if (peer) {

@@ -1,5 +1,6 @@
+// Cuida do transporte WebSocket entre o chat e os navegadores, lendo e enviando mensagens.
 import { createHash } from 'node:crypto';
-// Transporte WebSocket RFC 6455, frames de texto UTF-8 e mensagens até 16 KiB.
+// Monta o frame, o bloco de dados do protocolo, para enviar texto ou controles da conexão.
 export function frame(text, opcode = 1) {
   const data = Buffer.from(text);
   let header;
@@ -13,10 +14,12 @@ export function frame(text, opcode = 1) {
   }
   return Buffer.concat([header, data]);
 }
+// Reúne os dados recebidos da rede até formar mensagens WebSocket completas.
 export class Decoder {
   buffer = Buffer.alloc(0);
   fragments = [];
   size = 0;
+  // Lê os novos bytes, valida os frames e devolve as mensagens que já estão completas.
   push(chunk) {
     this.buffer = Buffer.concat([this.buffer, chunk]);
     const result = [];
@@ -83,6 +86,7 @@ export class Decoder {
     return result;
   }
 }
+// Negocia a troca de HTTP para WebSocket e registra como tratar mensagens e desconexões.
 export function upgrade(req, socket, head, onText, onClose) {
   if (req.headers['sec-websocket-version'] !== '13' || !req.headers['sec-websocket-key']) {
     socket.destroy();
@@ -98,6 +102,7 @@ export function upgrade(req, socket, head, onText, onClose) {
   );
   const decoder = new Decoder();
   const peer = {
+    // Envia um evento JSON ao navegador, encerrando a conexão se a saída ficar congestionada.
     send(data) {
       if (socket.writableLength > 1024 * 1024) {
         socket.destroy();
@@ -105,10 +110,12 @@ export function upgrade(req, socket, head, onText, onClose) {
       }
       socket.write(frame(JSON.stringify(data)));
     },
+    // Avisa o fechamento ao navegador e encerra a conexão.
     close() {
       socket.end(frame('', 8));
     },
   };
+  // Encaminha textos ao chat e responde aos controles de ping e fechamento do WebSocket.
   const receive = (chunk) => {
     try {
       for (const m of decoder.push(chunk)) {

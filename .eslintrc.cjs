@@ -1,3 +1,4 @@
+// Define as verificações de JavaScript aplicadas aos servidores, aos testes e ao script da página.
 module.exports = {
   root: true,
   env: {
@@ -21,6 +22,7 @@ module.exports = {
   },
   overrides: [
     {
+      // O script do HTML usa o ambiente do navegador, em vez das variáveis do Node.js.
       files: ['*.html'],
       env: {
         browser: true,

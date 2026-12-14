@@ -1,3 +1,4 @@
+// Carrega o .env e reúne as configurações e as regras de palavras usadas pelos serviços.
 import { readFileSync } from 'node:fs';
 try {
   for (const line of readFileSync(new URL('.env', import.meta.url), 'utf8').split(/\r?\n/)) {
@@ -13,6 +14,7 @@ try {
 }
 export const topic = '/topic/CHAT.SUSPEITAS';
 export const host = process.env.HOST || '127.0.0.1';
+// Devolve as palavras suspeitas encontradas no texto, ignorando caixa e mantendo acentos.
 export function detect(text, words) {
   const tokens = new Set(
     text
@@ -22,6 +24,7 @@ export function detect(text, words) {
   );
   return words.filter((w) => tokens.has(w));
 }
+// Valida a lista separada por vírgulas e prepara as palavras para o monitoramento.
 export function keywords(input) {
   if (typeof input !== 'string') {
     throw Error('Informe palavras separadas por vírgula.');
