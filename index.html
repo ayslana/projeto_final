@@ -7,11 +7,11 @@
   ><style>
     :root {
       color-scheme: dark;
-      --bg: #0c1220;
-      --panel: #151f31;
-      --border: #2b3850;
-      --muted: #9aaac4;
-      --accent: #a8c6ff;
+      --bg: #0c0c0c;
+      --panel: #171717;
+      --border: #383838;
+      --muted: #aaaaaa;
+      --accent: #ffffff;
     }
     * {
       box-sizing: border-box;
@@ -19,22 +19,8 @@
     body {
       margin: 0;
       background: var(--bg);
-      color: #ecf2ff;
+      color: #f2f2f2;
       font: 15px/1.55 system-ui;
-    }
-    header {
-      padding: 22px 5vw;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    header strong {
-      letter-spacing: 2px;
-    }
-    header span {
-      font-size: 12px;
-      color: var(--muted);
     }
     main {
       max-width: 1150px;
@@ -77,14 +63,26 @@
     }
     input {
       width: 100%;
-      background: #0c1526;
+      background: var(--bg);
       color: inherit;
       margin: 8px 0 15px;
+    }
+    input::placeholder {
+      color: var(--muted);
+    }
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    ::selection {
+      background: var(--accent);
+      color: var(--bg);
     }
     button {
       cursor: pointer;
       background: var(--accent);
-      color: #122445;
+      color: var(--bg);
       font-weight: 650;
     }
     button:disabled {
@@ -94,12 +92,6 @@
       font-size: 12px;
       color: var(--muted);
     }
-    nav a {
-      display: block;
-      color: var(--accent);
-      margin: 14px 0;
-      font-size: 13px;
-    }
     #messages {
       height: 390px;
       overflow: auto;
@@ -108,7 +100,7 @@
     .message,
     .alert {
       padding: 12px 15px;
-      background: #1b2940;
+      background: #242424;
       border-radius: 9px;
       margin-bottom: 12px;
       overflow-wrap: anywhere;
@@ -127,11 +119,11 @@
       font-size: 10px;
     }
     .alert {
-      border-left: 3px solid #f3b36f;
+      border-left: 3px solid var(--accent);
     }
     .alert em {
       font-size: 12px;
-      color: #f3c68e;
+      color: #d6d6d6;
       font-style: normal;
     }
     form.send {
@@ -143,7 +135,7 @@
       margin: 0;
     }
     .error {
-      color: #ffb6b6;
+      color: var(--accent);
       font-size: 13px;
     }
     #alerts {
@@ -168,9 +160,6 @@
       h1 {
         font-size: 30px;
       }
-      header {
-        padding: 15px;
-      }
       #messages {
         height: 320px;
       }
@@ -179,15 +168,11 @@
       }
     }
   </style>
-  <header>
-    <strong>OBSERVATÓRIO</strong
-    ><span>Programação Paralela e Distribuída · IFCE</span>
-  </header>
   <main>
     <div class="intro">
       <small>PROJETO FINAL</small>
       <h1 id="title"></h1>
-      <p class="muted" id="subtitle"></p>
+      <p class="muted" id="subtitle" hidden></p>
     </div>
     <div class="layout">
       <aside class="panel">
@@ -216,11 +201,6 @@
             >
           </p>
         </form>
-        <nav>
-          <a id="chat-link">Abrir outro usuário</a
-          ><a id="spy-link">Painel do espião</a
-          ><a id="mediator-link">Painel do mediador</a>
-        </nav>
         <p class="error" id="error" role="alert"></p>
       </aside>
       <section>
@@ -259,15 +239,11 @@
       mediator: "Mediador · Alertas do tópico",
     };
     $("title").textContent = titles[role];
-    $("subtitle").textContent =
-      role === "mediator"
-        ? "Notificações recebidas do ActiveMQ por inscrição no tópico."
-        : "Mensagens passam pelo espião; palavras configuradas geram alertas via RPC.";
-    const base = location.protocol + "//" + location.hostname;
-    $("chat-link").href = base + ":3001/";
-    $("spy-link").href = base + ":3001/spy";
-    $("mediator-link").href = base + ":5000/";
-    for (const a of document.querySelectorAll("nav a")) a.target = "_blank";
+    if (role === "mediator") {
+      $("subtitle").textContent =
+        "Notificações recebidas do ActiveMQ por inscrição no tópico.";
+      $("subtitle").hidden = false;
+    }
     function node(tag, text) {
       const e = document.createElement(tag);
       e.textContent = text;
