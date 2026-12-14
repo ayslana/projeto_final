@@ -3,7 +3,7 @@
   <meta charset="UTF-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Observatório · Chat monitorado</title
+  /><title>Projeto final · Chat monitorado</title
   ><style>
     :root {
       color-scheme: dark;
@@ -56,13 +56,14 @@
     .home-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 24px;
+      max-width: 900px;
+      gap: 16px;
     }
     .access-card {
       display: flex;
       flex-direction: column;
-      min-height: 245px;
-      padding: 28px;
+      min-height: 190px;
+      padding: 20px;
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--panel);
@@ -74,17 +75,18 @@
       background: #202020;
     }
     .access-card .number {
-      margin-bottom: 24px;
+      margin-bottom: 12px;
       color: var(--muted);
       font-size: 12px;
     }
     .access-card h2 {
       margin-bottom: 8px;
-      font-size: 24px;
+      font-size: 21px;
     }
     .access-card p {
-      margin: 0 0 28px;
+      margin: 0 0 18px;
       color: var(--muted);
+      font-size: 14px;
     }
     .access-card .action {
       margin-top: auto;
@@ -208,7 +210,7 @@
         grid-template-columns: 1fr;
       }
       .access-card {
-        min-height: 210px;
+        min-height: 175px;
       }
       h1 {
         font-size: 30px;
@@ -224,12 +226,18 @@
   <main>
     <a class="back-link" id="back-link" href="/" hidden>← Voltar ao início</a>
     <div class="intro">
-      <small>PROJETO FINAL</small>
+      <small id="project-label">PROJETO FINAL</small>
       <h1 id="title"></h1>
       <p class="muted" id="subtitle" hidden></p>
     </div>
     <section class="home-grid" id="home-panel" aria-label="Acessos do projeto" hidden>
-      <a class="access-card" href="/chat">
+      <a
+        class="access-card"
+        href="/chat"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Abrir chat em nova aba"
+      >
         <span class="number" aria-hidden="true">01</span>
         <h2>Chat</h2>
         <p>Entre na conversa.</p>
@@ -303,12 +311,13 @@
     let socket;
     const allAlerts = new Map();
     const titles = {
-      home: 'Observatório',
-      chat: 'Converse em tempo real.',
+      home: 'Projeto final',
+      chat: 'Chat',
       spy: 'Espião · Central de monitoramento',
       mediator: 'Mediador · Alertas do tópico',
     };
     $('title').textContent = titles[role];
+    $('project-label').hidden = role === 'home';
     // Liga as telas usando o endereço acessado e as portas configuradas nos servidores.
     const homeUrl = new URL('/', location.href);
     if (role === 'mediator') {
