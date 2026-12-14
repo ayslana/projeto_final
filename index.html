@@ -180,24 +180,17 @@
         <p id="connection" class="tag">Aguardando conexão</p>
         <form id="login">
           <label
-            >Nome no chat<input
-              id="name"
-              maxlength="40"
-              required
-              placeholder="Seu nome" /></label
+            >Nome no chat<input id="name" maxlength="40" required placeholder="Seu nome" /></label
           ><button>Entrar no chat</button>
         </form>
         <form id="config" hidden>
           <label
-            >Palavras suspeitas<input
-              id="keywords"
-              value="bomba, ataque, fraude"
-              required /></label
+            >Palavras suspeitas<input id="keywords" value="bomba, ataque, fraude" required /></label
           ><button>Atualizar palavras</button>
           <p class="muted">
             <small
-              >Separadas por vírgulas. O alerta é acionado quando pelo menos uma
-              delas aparece como palavra inteira.</small
+              >Separadas por vírgulas. O alerta é acionado quando pelo menos uma delas aparece como
+              palavra inteira.</small
             >
           </p>
         </form>
@@ -229,20 +222,19 @@
     </div>
   </main>
   <script>
-    const role = "__ROLE__",
-      $ = (id) => document.getElementById(id);
-    let socket,
-      allAlerts = new Map();
+    const role = '__ROLE__';
+    const $ = (id) => document.getElementById(id);
+    let socket;
+    const allAlerts = new Map();
     const titles = {
-      chat: "Converse em tempo real.",
-      spy: "Espião · Central de monitoramento",
-      mediator: "Mediador · Alertas do tópico",
+      chat: 'Converse em tempo real.',
+      spy: 'Espião · Central de monitoramento',
+      mediator: 'Mediador · Alertas do tópico',
     };
-    $("title").textContent = titles[role];
-    if (role === "mediator") {
-      $("subtitle").textContent =
-        "Notificações recebidas do ActiveMQ por inscrição no tópico.";
-      $("subtitle").hidden = false;
+    $('title').textContent = titles[role];
+    if (role === 'mediator') {
+      $('subtitle').textContent = 'Notificações recebidas do ActiveMQ por inscrição no tópico.';
+      $('subtitle').hidden = false;
     }
     function node(tag, text) {
       const e = document.createElement(tag);
@@ -250,130 +242,140 @@
       return e;
     }
     function message(m) {
-      const box = node("div", "");
-      box.className = "message";
+      const box = node('div', '');
+      box.className = 'message';
       box.append(
-        node("strong", m.name),
-        node("p", m.text),
-        node("small", new Date(m.time).toLocaleTimeString("pt-BR")),
+        node('strong', m.name),
+        node('p', m.text),
+        node('small', new Date(m.time).toLocaleTimeString('pt-BR')),
       );
-      $("messages").append(box);
-      while ($("messages").children.length > 200)
-        $("messages").firstChild.remove();
-      $("messages").scrollTop = $("messages").scrollHeight;
+      $('messages').append(box);
+      while ($('messages').children.length > 200) {
+        $('messages').firstChild.remove();
+      }
+      $('messages').scrollTop = $('messages').scrollHeight;
     }
     function alerts(items) {
-      for (const a of items) allAlerts.set(a.id, a);
-      while (allAlerts.size > 200)
+      for (const a of items) {
+        allAlerts.set(a.id, a);
+      }
+      while (allAlerts.size > 200) {
         allAlerts.delete(allAlerts.keys().next().value);
-      $("alerts").replaceChildren();
-      for (const a of [...allAlerts.values()].sort((a, b) =>
-        b.time.localeCompare(a.time),
-      )) {
-        const box = node("div", "");
-        box.className = "alert";
+      }
+      $('alerts').replaceChildren();
+      for (const a of [...allAlerts.values()].sort((a, b) => b.time.localeCompare(a.time))) {
+        const box = node('div', '');
+        box.className = 'alert';
         box.append(
+          node('strong', a.name + ' · ' + new Date(a.time).toLocaleTimeString('pt-BR')),
+          node('p', a.text),
           node(
-            "strong",
-            a.name + " · " + new Date(a.time).toLocaleTimeString("pt-BR"),
-          ),
-          node("p", a.text),
-          node(
-            "em",
-            "Palavras: " +
-              a.matches.join(", ") +
-              (role === "spy"
-                ? " · " + a.status + (a.error ? " · " + a.error : "")
-                : ""),
+            'em',
+            'Palavras: ' +
+              a.matches.join(', ') +
+              (role === 'spy' ? ' · ' + a.status + (a.error ? ' · ' + a.error : '') : ''),
           ),
         );
-        $("alerts").append(box);
+        $('alerts').append(box);
       }
-      if (!items.length && !allAlerts.size)
-        $("alerts").append(node("p", "Nenhum alerta recebido."));
+      if (!items.length && !allAlerts.size) {
+        $('alerts').append(node('p', 'Nenhum alerta recebido.'));
+      }
     }
     function connect(name) {
       socket = new WebSocket(
-        (location.protocol === "https:" ? "wss:" : "ws:") +
-          "//" +
+        (location.protocol === 'https:' ? 'wss:' : 'ws:') +
+          '//' +
           location.host +
-          "/socket?name=" +
+          '/socket?name=' +
           encodeURIComponent(name),
       );
       socket.onopen = () => {
-        $("connection").textContent = "Conectado por WebSocket";
-        $("text").disabled = $("send-button").disabled = false;
-        $("login").hidden = true;
+        $('connection').textContent = 'Conectado por WebSocket';
+        $('text').disabled = $('send-button').disabled = false;
+        $('login').hidden = true;
       };
       socket.onclose = () => {
-        $("connection").textContent = "Desconectado · entre novamente";
-        $("login").hidden = role === "spy";
-        $("text").disabled = $("send-button").disabled = true;
+        $('connection').textContent = 'Desconectado · entre novamente';
+        $('login').hidden = role === 'spy';
+        $('text').disabled = $('send-button').disabled = true;
       };
       socket.onerror = () => {
-        $("error").textContent = "Não foi possível conectar ao chat.";
+        $('error').textContent = 'Não foi possível conectar ao chat.';
       };
       socket.onmessage = (e) => {
         const data = JSON.parse(e.data);
-        if (data.type === "initial") {
-          $("messages").replaceChildren();
+        if (data.type === 'initial') {
+          $('messages').replaceChildren();
           data.history.forEach(message);
-          $("keywords").value = data.words.join(", ");
-          if (role === "spy") alerts(data.alerts);
+          $('keywords').value = data.words.join(', ');
+          if (role === 'spy') {
+            alerts(data.alerts);
+          }
         }
-        if (data.type === "message") message(data.message);
-        if (data.type === "alert" && role === "spy") alerts([data.alert]);
-        if (data.type === "config") $("keywords").value = data.words.join(", ");
-        if (data.type === "error") $("error").textContent = data.message;
+        if (data.type === 'message') {
+          message(data.message);
+        }
+        if (data.type === 'alert' && role === 'spy') {
+          alerts([data.alert]);
+        }
+        if (data.type === 'config') {
+          $('keywords').value = data.words.join(', ');
+        }
+        if (data.type === 'error') {
+          $('error').textContent = data.message;
+        }
       };
     }
-    $("login").onsubmit = (e) => {
+    $('login').onsubmit = (e) => {
       e.preventDefault();
-      connect($("name").value.trim());
+      connect($('name').value.trim());
     };
-    $("send").onsubmit = (e) => {
+    $('send').onsubmit = (e) => {
       e.preventDefault();
       if (socket?.readyState === 1) {
-        socket.send(JSON.stringify({ type: "message", text: $("text").value }));
-        $("text").value = "";
+        socket.send(JSON.stringify({ type: 'message', text: $('text').value }));
+        $('text').value = '';
       }
     };
-    $("config").onsubmit = async (e) => {
+    $('config').onsubmit = async (e) => {
       e.preventDefault();
       try {
-        const r = await fetch("/api/words", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ words: $("keywords").value }),
+        const r = await fetch('/api/words', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ words: $('keywords').value }),
         });
         const data = await r.json();
-        if (!r.ok) throw Error(data.error);
-        $("error").textContent = "";
+        if (!r.ok) {
+          throw Error(data.error);
+        }
+        $('error').textContent = '';
       } catch (error) {
-        $("error").textContent = error.message;
+        $('error').textContent = error.message;
       }
     };
-    if (role === "spy") {
-      $("login").hidden = true;
-      $("config").hidden = false;
-      $("alert-panel").hidden = false;
-      $("alert-title").textContent = "Envio de alertas por RPC";
-      connect("Espião");
+    if (role === 'spy') {
+      $('login').hidden = true;
+      $('config').hidden = false;
+      $('alert-panel').hidden = false;
+      $('alert-title').textContent = 'Envio de alertas por RPC';
+      connect('Espião');
     }
-    if (role === "mediator") {
-      $("login").hidden = true;
-      $("chat-panel").hidden = true;
-      $("alert-panel").hidden = false;
-      $("alert-panel").style.marginTop = "0";
-      const events = new EventSource("/events");
+    if (role === 'mediator') {
+      $('login').hidden = true;
+      $('chat-panel').hidden = true;
+      $('alert-panel').hidden = false;
+      $('alert-panel').style.marginTop = '0';
+      const events = new EventSource('/events');
       events.onmessage = (e) => {
         const data = JSON.parse(e.data);
-        $("connection").textContent = "Broker: " + data.status;
+        $('connection').textContent = 'Broker: ' + data.status;
         allAlerts.clear();
         alerts(data.alerts);
       };
       events.onerror = () => {
-        $("connection").textContent = "Reconectando ao mediador";
+        $('connection').textContent = 'Reconectando ao mediador';
       };
     }
   </script>

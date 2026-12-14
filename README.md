@@ -1,6 +1,6 @@
 # projeto_final
 
-Chat monitorado em JavaScript. Requisitos: Node.js 18.17+ e Docker Compose para o broker. Não há dependências npm externas.
+Chat monitorado em JavaScript. Requisitos: Node.js 18.17+ e Docker Compose para o broker. A aplicação usa apenas módulos nativos do Node.js; ESLint e Prettier são dependências de desenvolvimento.
 
 ## Executar localmente
 
@@ -20,6 +20,20 @@ Envie uma mensagem normal e depois uma mensagem contendo uma palavra configurada
 Execute `docker compose up -d` na máquina remota. Libere a porta TCP 61613 apenas para os endereços das máquinas da demonstração. Na máquina dos processos Node.js, copie `.env.example` para `.env` e altere `BROKER_HOST` para o IP da máquina remota. Ajuste as credenciais conforme a configuração do broker. Não deixe o broker exposto publicamente.
 
 Para distribuir também os processos, execute `npm run gateway`, `npm run mediator` e `npm run chat` nas máquinas desejadas, configurando `RPC_URL` com o endereço do gateway e `HOST=0.0.0.0` para receber conexões externas. Os links de navegação da interface usam as portas padrão; se alterar portas ou máquinas, abra cada endereço diretamente.
+
+## Organização e lint
+
+Instale as ferramentas de desenvolvimento com `npm ci`. O projeto mantém ESLint 8 para compatibilidade com o Node.js 18.17 informado em `package.json`.
+
+```bash
+npm run lint
+npm run lint:fix
+npm run check
+```
+
+`lint` verifica o JavaScript dos servidores, dos testes e do script dentro de `index.html`, além da formatação dos arquivos. `lint:fix` aplica as correções automáticas e formata o projeto. `check` executa o lint e os testes.
+
+Para executar somente a formatação, use `npm run format`; para verificar sem alterar arquivos, use `npm run format:check`. O Prettier padroniza JavaScript, HTML/CSS, JSON, YAML e Markdown com dois espaços de indentação. Arquivos locais `.env`, dependências e arquivos gerados de ferramentas são ignorados.
 
 ## Testes
 

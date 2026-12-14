@@ -1,1 +1,26 @@
-{"name":"projeto_final","version":"1.0.0","private":true,"type":"module","engines":{"node":">=18.17"},"scripts":{"start":"node start.js","chat":"node chat.js","gateway":"node gateway.js","mediator":"node mediator.js","test":"node --test tests.js"}}
+{
+  "name": "projeto_final",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node start.js",
+    "chat": "node chat.js",
+    "gateway": "node gateway.js",
+    "mediator": "node mediator.js",
+    "test": "node --test tests.js",
+    "lint": "eslint . --ext .js,.cjs,.html --max-warnings 0 && npm run format:check",
+    "lint:fix": "eslint . --ext .js,.cjs,.html --fix --max-warnings 0 && npm run format",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "eslint": "8.57.1",
+    "eslint-plugin-html": "8.2.1",
+    "prettier": "3.10.3"
+  }
+}
